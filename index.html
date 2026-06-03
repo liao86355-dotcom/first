@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1024 - 数字合并游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-box, .best-box {
+            background: #f0f0f0;
+            padding: 15px 25px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .score-label, .best-label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .score-value, .best-value {
+            font-size: 28px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        #newGameBtn {
+            background: #667eea;
+            color: white;
+        }
+
+        #newGameBtn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #undoBtn {
+            background: #f0ad4e;
+            color: white;
+        }
+
+        #undoBtn:hover {
+            background: #ec971f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 173, 78, 0.4);
+        }
+
+        .description {
+            font-size: 14px;
+            color: #999;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            background: #f0f0f0;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.1s ease;
+            cursor: default;
+            user-select: none;
+            min-height: 60px;
+        }
+
+        .tile.empty {
+            background: #e0e0e0;
+            color: transparent;
+        }
+
+        .tile-2 { background: #eee4da; color: #776e65; }
+        .tile-4 { background: #ede0c8; color: #776e65; }
+        .tile-8 { background: #f2b179; }
+        .tile-16 { background: #f59563; }
+        .tile-32 { background: #f67c5f; }
+        .tile-64 { background: #f65e3b; }
+        .tile-128 { background: #edcf72; color: #776e65; font-size: 28px; }
+        .tile-256 { background: #edcc61; color: #776e65; font-size: 28px; }
+        .tile-512 { background: #edc850; color: #776e65; font-size: 28px; }
+        .tile-1024 { background: #edc53f; color: #776e65; font-size: 28px; }
+        .tile-2048 { background: #eee4da; color: #776e65; font-size: 28px; }
+
+        .tile-2048-plus {
+            background: linear-gradient(135deg, #ffd700, #ffed4e) !important;
+            color: #776e65 !important;
+            font-size: 24px !important;
+        }
+
+        .tile.new-tile {
+            animation: pop 0.2s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .tile.merged {
+            animation: merge 0.2s ease;
+        }
+
+        @keyframes merge {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .status {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status.game-over {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.won {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .instructions {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .tile {
+                font-size: 24px;
+                min-height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>1024</h1>
+            <div class="info">
+                <div class="score-box">
+                    <div class="score-label">得分</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="best-box">
+                    <div class="best-label">最高分</div>
+                    <div class="best-value" id="best">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button id="newGameBtn">新游戏</button>
+            <button id="undoBtn">撤销</button>
+        </div>
+
+        <div class="description">
+            用箭头键移动数字方块，相同的数字相碰时会合并为它们的和。
+        </div>
+
+        <div class="game-container">
+            <div class="game-board" id="gameBoard"></div>
+            <div class="status" id="status"></div>
+        </div>
+
+        <div class="instructions">
+            <h3>游戏规则：</h3>
+            <ul>
+                <li>✓ 用箭头键（↑↓←→）或 WASD 移动方块</li>
+                <li>✓ 相同数字相碰时会合并</li>
+                <li>✓ 每次移动后会随机出现新的方块</li>
+                <li>✓ 目标是得到 1024 的方块</li>
+                <li>✓ 如果无法移动则游戏结束</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
